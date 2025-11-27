@@ -1,0 +1,53 @@
+unit data.conexao;
+
+interface
+
+uses
+  System.SysUtils, System.Classes, System.IniFiles;
+
+type
+  TConexao = class(TDataModule)
+    procedure DataModuleCreate(Sender: TObject);
+  private
+    Furl: string;
+    procedure Seturl(const Value: string);
+    { Private declarations }
+  public
+    { Public declarations }
+     function lerConfiguracao: string;
+
+    property url :string read Furl write Seturl;
+  end;
+
+var
+  Conexao: TConexao;
+
+implementation
+
+{%CLASSGROUP 'Vcl.Controls.TControl'}
+
+{$R *.dfm}
+
+{ TConexao }
+
+procedure TConexao.DataModuleCreate(Sender: TObject);
+begin
+        var
+    retorno: string := lerConfiguracao;
+  if retorno <> 'ok' then
+  begin
+    // ShowMessage(retorno);
+  end;
+end;
+
+function TConexao.lerConfiguracao: string;
+begin
+
+end;
+
+procedure TConexao.Seturl(const Value: string);
+begin
+  Furl := Value;
+end;
+
+end.

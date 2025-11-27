@@ -1,0 +1,110 @@
+unit view.frmPrincipal;
+
+interface
+
+uses
+  Winapi.Windows, Winapi.Messages, System.SysUtils, System.Variants, System.Classes, Vcl.Graphics,
+  Vcl.Controls, Vcl.Forms, Vcl.Dialogs, Vcl.StdCtrls, REST.Json, System.Json, service.ciotservice;
+
+type
+  TFormPrincipal = class(TForm)
+    Memo1: TMemo;
+    Button2: TButton;
+    Memo2: TMemo;
+    procedure Button1Click(Sender: TObject);
+    procedure Button2Click(Sender: TObject);
+  private
+    { Private declarations }
+    serviceCiot: TServiceEnviarCiot;
+
+  public
+    { Public declarations }
+      procedure  autenticar;
+  end;
+
+var
+  FormPrincipal: TFormPrincipal;
+
+implementation
+
+{$R *.dfm}
+
+{ TFormPrincipal }
+
+procedure TFormPrincipal.autenticar;
+var
+  dados: string;
+  LJsonRetorno: TJSONObject; // Variável para segurar o objeto
+begin
+  serviceCiot := TServiceEnviarCiot.Create;
+  try
+    // 1. Captura o objeto retornado
+  // LJsonRetorno := serviceCiot.logar;
+
+    try
+      if Assigned(LJsonRetorno) then
+      begin
+        // 2. Usa o objeto
+       // dados := LJsonRetorno.Format();
+       dados:=serviceCiot.logar.Format();
+        Memo1.Text := dados;
+      end
+      else
+      begin
+        Memo1.Text := 'Nenhum JSON retornado.';
+      end;
+    finally
+      // 3. Destrói o objeto retornado (CRUCIAL)
+    //  LJsonRetorno.Free;
+    end;
+
+  finally
+    serviceCiot.Free;
+  end;
+end;
+
+procedure TFormPrincipal.Button1Click(Sender: TObject);
+begin
+      autenticar;
+end;
+
+procedure TFormPrincipal.Button2Click(Sender: TObject);
+var
+  LJsonLogin: TJSONObject;
+  sTokenPuro: String;
+  sRetorno: String;
+begin
+  serviceCiot := TServiceEnviarCiot.Create;
+  try
+    // 1. Faz o Login
+  //  LJsonLogin := serviceCiot.logar;
+
+    try
+      if Assigned(LJsonLogin) and (LJsonLogin.GetValue('access_token') <> nil) then
+      begin
+        // 2. EXTRAI APENAS O CÓDIGO DO TOKEN (AQUI ESTÁ O SEGREDO)
+       sTokenPuro :=  'eyJhbGciOiJSUzI1NiIsInR5cCIgOiAiSldUIiwia2lkIiA6ICJzZWJSd0tmM0hEMXJhRnJlaEoydkJuLTBGT0o5em9kbU9rZDFHTXJTOHpBIn0.eyJqdGkiOiI5ZTQ4MjgwNS1mZWU1LTQzN2UtYTVjYS00MGZiODc1OWI4ODkiLCJleHAiOjE3NjM3NTc4NTMsIm5iZiI6MCwiaWF0IjoxNzYzNzM2MjUyLCJpc3MiOiJodHRwOi8va2V5Y2xvYWstaHR0cC9hdXRoL3JlYWxtcy9zaGlwcGVyIiwic3ViIjoiZDAxZTcxYzYtZmU3ZC00ZDAyLWJiOGQtYmFmYjhhYzc3ZjZjIiwidHlwIjoiQmVhcmVyIiwiYXpwIjoiYXBpIiwiYXV0aF90aW1lIjowLCJzZXNzaW9uX3N0YXRlIjoiOTg5M2IyNjItZDg4MC00ODdmLWJiZmQtZGM1YzQzMDZiODk0IiwiYWNyIjoiMSIsInNjb3BlIjoiYXBpX2V4dGVybmFsX2N1c3RvbWVyIGFwaV9leHRlcm5hbF9vZmZpY2VzIGFwaV9leHRlcm5hbF91c2VyIGFwaV9leHRlcm5hbF9yb2xlcyIsIm9mZmljZXMiOlsiNDZkYjAzMGItOTBhYy00MWNmLWI4NWItYWJkNzc5NTY0YWY3Il0sInJvbGVzIjpbIm9mZmljZV9hZG1pbiJdLCJ1c2VyIjp7ImlkIjoiNjk3M2FjYzUtZDY3Ny00NDI2LThjN2EtMTRlZTViMzAxY2Q5IiwidHlwZSI6InNoaXBwZXIiLCJlbWFpbCI6InRlc3Rlc0B0bXMuY29tLmJyIn0sImN1c3RvbWVyIjp7Im9mZmljZXMiOlsiNDZkYjAzMGItOTBhYy00MWNmLWI4NWItYWJkNzc5NTY0YWY3Il0sImlkIjpbIjJhNDlkZjJkLTFiOGItNDhmNy1hODRjLTNkZWY2MzhhN2NkYiJdfX0.q3_PydzgQi_1fcDPgV6g9bs272_8r-44r-en8KCUsFtZ3U_I6MCGxybHTIuPwxkzxhAgh7A1GICh-SWHNqPpd-LzIUN-1cTHqhMJ1lQvA8KEGPC_L8rE0PNcRT-PwnCYt8lfys2ISYwOA5LHPEgd7jO8mk6-HvJG0-hjNTIG6BZc7xlbdy-0bqucX6Xgw-jlJjoVtbgUVPcVm7aWc8L18AXfUEGnVNtZ7fCUgi_xOPB58PlFM7yIDIpYqvS1gy8K7vvo84zthKsq_2iQarUY9hT0Ct9KrLLcv8inOHLiZ3dIeon-w_RMvLA60X9tkNoKjxIz8kpVqXy43XlftCOJlg'  ;
+       // LJsonLogin.GetValue<String>('access_token');
+
+        // Debug para você ver que agora limpou
+        Memo1.Lines.Add('Token Limpo: ' + sTokenPuro);
+
+        // 3. Envia usando o token limpo
+       sRetorno := serviceCiot.EnviarCiotMock(sTokenPuro);
+        Memo2.Lines.Add(sRetorno);
+      end
+      else
+      begin
+        Memo1.Lines.Add('Erro: Login não retornou access_token.');
+      end;
+    finally
+      LJsonLogin.Free; // Destroi o JSON do login
+    end;
+
+  finally
+    serviceCiot.Free;
+  end;
+end;
+
+initialization ReportMemoryLeaksOnShutdown:=True;
+end.

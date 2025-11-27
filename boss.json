@@ -1,0 +1,12 @@
+{
+	"name": "ProjetoCiot2025",
+	"description": "",
+	"version": "1.0.0",
+	"homepage": "",
+	"mainsrc": "./src",
+	"projects": [],
+	"dependencies": {
+		"github.com/viniciussanchez/dataset-serialize": "^v2.5.9",
+		"github.com/viniciussanchez/restrequest4delphi": "^v4.0.23"
+	}
+}

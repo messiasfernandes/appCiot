@@ -1,0 +1,14 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<BorlandProject>
+	<Transactions>
+    <Transaction>2025/11/10 19:16:07.000.062,=C:\Users\messias\OneDrive\Documentos\Embarcadero\Studio\Projects\Unit1.pas</Transaction>
+    <Transaction>2025/11/10 19:17:18.000.281,C:\Users\messias\OneDrive\Documentos\Embarcadero\Studio\Projects\Unit1.dfm=C:\ProjetoCiot2025\view\view.frmPrincipal.dfm</Transaction>
+    <Transaction>2025/11/10 19:17:18.000.281,C:\Users\messias\OneDrive\Documentos\Embarcadero\Studio\Projects\Unit1.pas=C:\ProjetoCiot2025\view\view.frmPrincipal.pas</Transaction>
+    <Transaction>2025/11/10 19:31:38.000.088,C:\Users\messias\OneDrive\Documentos\Embarcadero\Studio\Projects\Project1.dproj=C:\ProjetoCiot2025\CiotApp.dproj</Transaction>
+    <Transaction>2025/11/10 19:31:57.000.822,=C:\ProjetoCiot2025\Unit1.pas</Transaction>
+    <Transaction>2025/11/10 19:32:31.000.848,C:\ProjetoCiot2025\Unit1.pas=C:\ProjetoCiot2025\Service\service.ciotservice.pas</Transaction>
+    <Transaction>2025/11/10 20:09:46.000.599,=C:\ProjetoCiot2025\Unit1.pas</Transaction>
+    <Transaction>2025/11/10 20:13:45.000.655,C:\ProjetoCiot2025\Unit1.dfm=C:\ProjetoCiot2025\Data\data.conexao.dfm</Transaction>
+    <Transaction>2025/11/10 20:13:45.000.655,C:\ProjetoCiot2025\Unit1.pas=C:\ProjetoCiot2025\Data\data.conexao.pas</Transaction>
+  </Transactions>
+</BorlandProject>

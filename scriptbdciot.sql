@@ -1,0 +1,350 @@
+/* ================================================================================
+ SCRIPT DE CRIAÇÃO DAS TABELAS (DDL) PARA O PROJETO CIOT
+ BANCO DE DADOS: Interbase
+ ================================================================================
+*/
+
+/* Tabela 1: T_ENDERECO
+ Armazena todos os endereços (origem, destino, destinatário).
+*/
+CREATE TABLE T_ENDERECO (
+    ENDERECO_ID INTEGER NOT NULL PRIMARY KEY,
+    CEP VARCHAR(10),
+    ESTADO VARCHAR(2),
+    CIDADE VARCHAR(100),
+    CODIGO_CIDADE VARCHAR(10)
+);
+
+/* Tabela 2: T_PESSOA
+ Armazena todas as "pessoas" (proprietário, motorista, destinatário).
+*/
+CREATE TABLE T_PESSOA (
+    PESSOA_ID INTEGER NOT NULL PRIMARY KEY,
+    ID_EXTERNO VARCHAR(36), /* ID do 'owner' no JSON */
+    NOME VARCHAR(150),
+    DOCUMENTO VARCHAR(14),
+    RNTRC VARCHAR(10),
+    TELEFONE VARCHAR(20),
+    ENDERECO_ID INTEGER,    /* Usado para o endereço do destinatário */
+    
+    FOREIGN KEY (ENDERECO_ID) REFERENCES T_ENDERECO (ENDERECO_ID)
+);
+
+/* Tabela 3: T_CIOT (Tabela Principal)
+ Tabela central que armazena os dados principais do CIOT 
+ e se conecta com as outras.
+*/
+CREATE TABLE T_CIOT (
+    CIOT_ID INTEGER NOT NULL PRIMARY KEY,
+    DATA_INICIO TIMESTAMP,
+    DATA_FIM TIMESTAMP,
+    ESCRITORIO_ID VARCHAR(36),
+    ESCRITORIO_NOME VARCHAR(100),
+    CLIENTE_ID VARCHAR(50),
+    OBSERVACAO BLOB SUB_TYPE 1, /* BLOB SUB_TYPE 1 é para texto longo */
+    VALOR_BRUTO_CENTAVOS BIGINT,
+    PROTOCOLO_ANTT VARCHAR(50),
+    VALOR_CIOT BIGINT,
+    PERMITE_DEPOSITO SMALLINT, /* 1 para True, 0 para False */
+    PERMITE_BBC SMALLINT,      /* 1 para True, 0 para False */
+    
+    /* Chaves Estrangeiras */
+    ENDERECO_ORIGEM_ID INTEGER,
+    ENDERECO_DESTINO_ID INTEGER,
+    PROPRIETARIO_PESSOA_ID INTEGER,
+    SUBCONTRATADO_PESSOA_ID INTEGER, /* Nulo no exemplo */
+    DESTINATARIO_PESSOA_ID INTEGER,
+    
+    FOREIGN KEY (ENDERECO_ORIGEM_ID) REFERENCES T_ENDERECO (ENDERECO_ID),
+    FOREIGN KEY (ENDERECO_DESTINO_ID) REFERENCES T_ENDERECO (ENDERECO_ID),
+    FOREIGN KEY (PROPRIETARIO_PESSOA_ID) REFERENCES T_PESSOA (PESSOA_ID),
+    FOREIGN KEY (SUBCONTRATADO_PESSOA_ID) REFERENCES T_PESSOA (PESSOA_ID),
+    FOREIGN KEY (DESTINATARIO_PESSOA_ID) REFERENCES T_PESSOA (PESSOA_ID)
+);
+
+/* Tabela 4: T_CIOT_MOTORISTAS
+ Tabela associativa (N-para-N) que liga CIOTs aos seus motoristas.
+ (Embora no JSON seja 1-para-N, esta estrutura é mais flexível)
+*/
+CREATE TABLE T_CIOT_MOTORISTAS (
+    CIOT_MOTORISTA_ID INTEGER NOT NULL PRIMARY KEY,
+    CIOT_ID INTEGER NOT NULL,
+    MOTORISTA_PESSOA_ID INTEGER NOT NULL,
+    
+    /* ON DELETE CASCADE: Se apagar o CIOT, apaga o vínculo */
+    FOREIGN KEY (CIOT_ID) REFERENCES T_CIOT (CIOT_ID) ON DELETE CASCADE, 
+    FOREIGN KEY (MOTORISTA_PESSOA_ID) REFERENCES T_PESSOA (PESSOA_ID)
+);
+
+/* Tabela 5: T_CIOT_VEICULOS
+ Tabela (1-para-N) que armazena os veículos do CIOT.
+*/
+CREATE TABLE T_CIOT_VEICULOS (
+    CIOT_VEICULO_ID INTEGER NOT NULL PRIMARY KEY,
+    CIOT_ID INTEGER NOT NULL,
+    CATEGORIA VARCHAR(10),
+    PLACA VARCHAR(10),
+    
+    FOREIGN KEY (CIOT_ID) REFERENCES T_CIOT (CIOT_ID) ON DELETE CASCADE
+);
+
+/* Tabela 6: T_CIOT_CARGAS
+ Tabela (1-para-N) que armazena as cargas do CIOT.
+*/
+CREATE TABLE T_CIOT_CARGAS (
+    CIOT_CARGA_ID INTEGER NOT NULL PRIMARY KEY,
+    CIOT_ID INTEGER NOT NULL,
+    PESO_CARGA NUMERIC(15, 3),
+    
+    FOREIGN KEY (CIOT_ID) REFERENCES T_CIOT (CIOT_ID) ON DELETE CASCADE
+);
+
+/* Tabela 7: T_PAGAMENTO
+ Tabela "pai" que armazena os dados gerais do pagamento.
+*/
+CREATE TABLE T_PAGAMENTO (
+    PAGAMENTO_ID INTEGER NOT NULL PRIMARY KEY,
+    CIOT_ID INTEGER NOT NULL,
+    TIPO VARCHAR(20),
+    /* bank_detail era nulo, se não fosse, viria aqui ou em outra tabela */
+    
+    FOREIGN KEY (CIOT_ID) REFERENCES T_CIOT (CIOT_ID) ON DELETE CASCADE
+);
+
+/* Tabela 8: T_PAGAMENTO_PARCELAS
+ Tabela (1-para-N) que armazena as parcelas de um pagamento.
+*/
+CREATE TABLE T_PAGAMENTO_PARCELAS (
+    PARCELA_ID INTEGER NOT NULL PRIMARY KEY,
+    PAGAMENTO_ID INTEGER NOT NULL,
+    TIPO VARCHAR(20),
+    VALOR_CENTAVOS BIGINT,
+    STATUS VARCHAR(20),
+    EFETIVACAO VARCHAR(20),
+    
+    FOREIGN KEY (PAGAMENTO_ID) REFERENCES T_PAGAMENTO (PAGAMENTO_ID) ON DELETE CASCADE
+);
+
+CREATE GENERATOR GEN_ENDERECO_ID;
+SET GENERATOR GEN_ENDERECO_ID TO 0;
+
+/* Generator para a tabela de Pessoas */
+CREATE GENERATOR GEN_PESSOA_ID;
+SET GENERATOR GEN_PESSOA_ID TO 0;
+
+/* Generator para a tabela principal de CIOT */
+CREATE GENERATOR GEN_CIOT_ID;
+SET GENERATOR GEN_CIOT_ID TO 0;
+
+/* Generator para a tabela de Motoristas do CIOT */
+CREATE GENERATOR GEN_CIOT_MOTORISTA_ID;
+SET GENERATOR GEN_CIOT_MOTORISTA_ID TO 0;
+
+/* Generator para a tabela de Veículos do CIOT */
+CREATE GENERATOR GEN_CIOT_VEICULO_ID;
+SET GENERATOR GEN_CIOT_VEICULO_ID TO 0;
+
+/* Generator para a tabela de Cargas do CIOT */
+CREATE GENERATOR GEN_CIOT_CARGA_ID;
+SET GENERATOR GEN_CIOT_CARGA_ID TO 0;
+
+/* Generator para a tabela de Pagamento */
+CREATE GENERATOR GEN_PAGAMENTO_ID;
+SET GENERATOR GEN_PAGAMENTO_ID TO 0;
+
+/* Generator para a tabela de Parcelas do Pagamento */
+CREATE GENERATOR GEN_PARCELA_ID;
+SET GENERATOR GEN_PARCELA_ID TO 0;
+
+
+/* ================================================================================
+ PARTE 2: CRIAÇÃO DOS TRIGGERS DE AUTOINCREMENTO (BI = Before Insert)
+ Você só precisa rodar esta parte UMA VEZ para configurar o banco.
+ O 'SET TERM' é necessário para o Interbase/Firebird entender 
+ onde o corpo do trigger termina.
+================================================================================
+*/
+
+SET TERM !! ;
+
+/* Trigger para T_ENDERECO */
+CREATE TRIGGER TRG_BI_T_ENDERECO FOR T_ENDERECO
+ACTIVE BEFORE INSERT POSITION 0
+AS
+BEGIN
+  IF (NEW.ENDERECO_ID IS NULL) THEN
+    NEW.ENDERECO_ID = GEN_ID(GEN_ENDERECO_ID, 1);
+END!!
+
+/* Trigger para T_PESSOA */
+CREATE TRIGGER TRG_BI_T_PESSOA FOR T_PESSOA
+ACTIVE BEFORE INSERT POSITION 0
+AS
+BEGIN
+  IF (NEW.PESSOA_ID IS NULL) THEN
+    NEW.PESSOA_ID = GEN_ID(GEN_PESSOA_ID, 1);
+END!!
+
+/* Trigger para T_CIOT */
+CREATE TRIGGER TRG_BI_T_CIOT FOR T_CIOT
+ACTIVE BEFORE INSERT POSITION 0
+AS
+BEGIN
+  IF (NEW.CIOT_ID IS NULL) THEN
+    NEW.CIOT_ID = GEN_ID(GEN_CIOT_ID, 1);
+END!!
+
+/* Trigger para T_CIOT_MOTORISTAS */
+CREATE TRIGGER TRG_BI_T_CIOT_MOTORISTAS FOR T_CIOT_MOTORISTAS
+ACTIVE BEFORE INSERT POSITION 0
+AS
+BEGIN
+  IF (NEW.CIOT_MOTORISTA_ID IS NULL) THEN
+    NEW.CIOT_MOTORISTA_ID = GEN_ID(GEN_CIOT_MOTORISTA_ID, 1);
+END!!
+
+/* Trigger para T_CIOT_VEICULOS */
+CREATE TRIGGER TRG_BI_T_CIOT_VEICULOS FOR T_CIOT_VEICULOS
+ACTIVE BEFORE INSERT POSITION 0
+AS
+BEGIN
+  IF (NEW.CIOT_VEICULO_ID IS NULL) THEN
+    NEW.CIOT_VEICULO_ID = GEN_ID(GEN_CIOT_VEICULO_ID, 1);
+END!!
+
+/* Trigger para T_CIOT_CARGAS */
+CREATE TRIGGER TRG_BI_T_CIOT_CARGAS FOR T_CIOT_CARGAS
+ACTIVE BEFORE INSERT POSITION 0
+AS
+BEGIN
+  IF (NEW.CIOT_CARGA_ID IS NULL) THEN
+    NEW.CIOT_CARGA_ID = GEN_ID(GEN_CIOT_CARGA_ID, 1);
+END!!
+
+/* Trigger para T_PAGAMENTO */
+CREATE TRIGGER TRG_BI_T_PAGAMENTO FOR T_PAGAMENTO
+ACTIVE BEFORE INSERT POSITION 0
+AS
+BEGIN
+  IF (NEW.PAGAMENTO_ID IS NULL) THEN
+    NEW.PAGAMENTO_ID = GEN_ID(GEN_PAGAMENTO_ID, 1);
+END!!
+
+/* Trigger para T_PAGAMENTO_PARCELAS */
+CREATE TRIGGER TRG_BI_T_PAGAMENTO_PARCELAS FOR T_PAGAMENTO_PARCELAS
+ACTIVE BEFORE INSERT POSITION 0
+AS
+BEGIN
+  IF (NEW.PARCELA_ID IS NULL) THEN
+    NEW.PARCELA_ID = GEN_ID(GEN_PARCELA_ID, 1);
+END!!
+
+SET TERM ; !!
+
+
+/* ================================================================================
+ PARTE 3: SCRIPT DE INSERÇÃO DE DADOS (TRANSAÇÃO)
+ Este é um bloco PSQL (SQL Procedural) que insere os dados do JSON.
+ Ele usa variáveis para capturar os IDs gerados e usá-los como
+ chaves estrangeiras nas tabelas seguintes.
+================================================================================
+*/
+
+SET TERM !! ;
+
+EXECUTE BLOCK AS
+  /* Declaramos variáveis para guardar os IDs que vamos gerar e reutilizar */
+  DECLARE VARIABLE V_ORIGEM_END_ID INTEGER;
+  DECLARE VARIABLE V_DEST_END_ID INTEGER;
+  DECLARE VARIABLE V_RECIP_END_ID INTEGER;
+  
+  DECLARE VARIABLE V_OWNER_PESSOA_ID INTEGER;
+  DECLARE VARIABLE V_DRIVER_PESSOA_ID INTEGER;
+  DECLARE VARIABLE V_RECIP_PESSOA_ID INTEGER;
+  
+  DECLARE VARIABLE V_CIOT_ID INTEGER;
+  DECLARE VARIABLE V_PAGAMENTO_ID INTEGER;
+BEGIN
+
+  /* 1. Inserir os Endereços */
+  /* (Nota: No seu JSON, origem, destino e destinatário são iguais, 
+     mas vamos inseri-los como registros separados para seguir a lógica do JSON) */
+  
+  /* Endereço de Origem */
+  INSERT INTO T_ENDERECO (CEP, ESTADO, CIDADE, CODIGO_CIDADE)
+  VALUES ('04852000', 'SP', 'São Paulo', '3550308')
+  RETURNING ENDERECO_ID INTO :V_ORIGEM_END_ID;
+  
+  /* Endereço de Destino */
+  INSERT INTO T_ENDERECO (CEP, ESTADO, CIDADE, CODIGO_CIDADE)
+  VALUES ('04852000', 'SP', 'São Paulo', '3550308')
+  RETURNING ENDERECO_ID INTO :V_DEST_END_ID;
+  
+  /* Endereço do Destinatário */
+  INSERT INTO T_ENDERECO (CEP, ESTADO, CIDADE, CODIGO_CIDADE)
+  VALUES ('04852000', 'SP', 'São Paulo', '3550308')
+  RETURNING ENDERECO_ID INTO :V_RECIP_END_ID;
+
+  /* 2. Inserir as Pessoas */
+  
+  /* Proprietário (Owner) */
+  INSERT INTO T_PESSOA (ID_EXTERNO, NOME, DOCUMENTO, RNTRC, TELEFONE, ENDERECO_ID)
+  VALUES ('1a2c16d1-ae44-4eaf-8fbb-7e78736607c0', 'Teste Mara ', '83250794872', '000300205', null, null)
+  RETURNING PESSOA_ID INTO :V_OWNER_PESSOA_ID;
+  
+  /* Motorista (Driver) */
+  /* (No seu JSON é a mesma pessoa, mas pode ser outra. Vamos inserir como um novo registro de pessoa) */
+  INSERT INTO T_PESSOA (NOME, DOCUMENTO, TELEFONE, ENDERECO_ID)
+  VALUES ('Teste Mara ', '83250794872', null, null)
+  RETURNING PESSOA_ID INTO :V_DRIVER_PESSOA_ID;
+  
+  /* Destinatário (Recipient) */
+  INSERT INTO T_PESSOA (NOME, DOCUMENTO, ENDERECO_ID)
+  VALUES ('teste', '32108132000128', :V_RECIP_END_ID)
+  RETURNING PESSOA_ID INTO :V_RECIP_PESSOA_ID;
+
+  /* 3. Inserir o CIOT (Tabela Principal) */
+  INSERT INTO T_CIOT (
+    DATA_INICIO, DATA_FIM, ESCRITORIO_ID, ESCRITORIO_NOME, CLIENTE_ID, OBSERVACAO, 
+    VALOR_BRUTO_CENTAVOS, PROTOCOLO_ANTT, VALOR_CIOT, PERMITE_DEPOSITO, PERMITE_BBC, 
+    ENDERECO_ORIGEM_ID, ENDERECO_DESTINO_ID, PROPRIETARIO_PESSOA_ID, 
+    SUBCONTRATADO_PESSOA_ID, DESTINATARIO_PESSOA_ID)
+  VALUES (
+    '2025-10-10T03:00:00.000Z', '2025-10-12T23:59:59.999Z', 'e252a8e3-bf3e-4110-85fd-897b7b212c30', 
+    'TESTE NOVO MARA ', 'Teste C1', 'Campo de observações', 
+    3000, null, 30, 1, 1, 
+    :V_ORIGEM_END_ID, :V_DEST_END_ID, :V_OWNER_PESSOA_ID, 
+    null, :V_RECIP_PESSOA_ID)
+  RETURNING CIOT_ID INTO :V_CIOT_ID;
+
+  /* 4. Inserir as Listas "Filhas" do CIOT (usando V_CIOT_ID) */
+  
+  /* Ligar o Motorista ao CIOT */
+  INSERT INTO T_CIOT_MOTORISTAS (CIOT_ID, MOTORISTA_PESSOA_ID)
+  VALUES (:V_CIOT_ID, :V_DRIVER_PESSOA_ID);
+  
+  /* Inserir Veículo(s) */
+  INSERT INTO T_CIOT_VEICULOS (CIOT_ID, CATEGORIA, PLACA)
+  VALUES (:V_CIOT_ID, '2', 'ABV4565');
+  
+  /* Inserir Carga(s) */
+  INSERT INTO T_CIOT_CARGAS (CIOT_ID, PESO_CARGA)
+  VALUES (:V_CIOT_ID, 10);
+  
+  /* 5. Inserir o Pagamento e suas Parcelas */
+  
+  /* Primeiro, o registro "pai" do pagamento */
+  INSERT INTO T_PAGAMENTO (CIOT_ID, TIPO)
+  VALUES (:V_CIOT_ID, 'bbc')
+  RETURNING PAGAMENTO_ID INTO :V_PAGAMENTO_ID;
+  
+  /* Agora, as parcelas (usando V_PAGAMENTO_ID) */
+  INSERT INTO T_PAGAMENTO_PARCELAS (PAGAMENTO_ID, TIPO, VALOR_CENTAVOS, STATUS, EFETIVACAO)
+  VALUES (:V_PAGAMENTO_ID, 'advance', 100099, 'pending', 'automatic');
+  
+  INSERT INTO T_PAGAMENTO_PARCELAS (PAGAMENTO_ID, TIPO, VALOR_CENTAVOS, STATUS, EFETIVACAO)
+  VALUES (:V_PAGAMENTO_ID, 'stay', 100095, 'pending', 'manual');
+
+END!!
+
+SET TERM ; !!
